@@ -624,12 +624,17 @@ function passBall(p) {
 function shootBall(p, powerMul = 1.0) {
   const goalX = p.team === 'shaolin' ? FIELD_X : -FIELD_X;
   const dx = goalX - p.x, dz = ((Math.random() - 0.5) * 4.5) - p.z;
-  const dist = Math.hypot(dx, dz) || 1, spd = 33 * p.power * powerMul;
+  const dist = Math.hypot(dx, dz) || 1, spd = 34 * p.power * powerMul;
   state.ball.owner = null;
   state.ball.vx = (dx / dist) * spd; state.ball.vy = 5.5 + Math.random() * 2.5; state.ball.vz = (dz / dist) * spd;
+  // Power / Magic Shot that damages & blasts opponents on impact!
+  state.ball.powerShot = 1.5;
+  state.ball.powerShotTeam = p.team;
+  state.ball.powerShotDmg = Math.round(22 * p.power * powerMul);
+  state.ball.superColor = p.team === 'shaolin' ? '#f97316' : '#dc2626';
   p.facing = Math.atan2(dz, dx); p.attackType = 'kick'; p.attackTimer = 0.28; p.attackHitDone = true;
   audio.kick();
-  spawnParticles(state.ball.x, state.ball.y, state.ball.z, 10, p.team === 'shaolin' ? 0xf59e0b : 0xef4444, 10, 0.35);
+  spawnParticles(state.ball.x, state.ball.y, state.ball.z, 12, p.team === 'shaolin' ? 0xf59e0b : 0xef4444, 11, 0.38);
   if (p.team === 'shaolin') state.superGauge = clamp(state.superGauge + 8, 0, 100);
 }
 
@@ -822,6 +827,7 @@ function updatePhysics(dt) {
 
   // Ball Physics
   const b = state.ball;
+  const ballSpd = Math.hypot(b.vx, b.vz);
   if (b.superFire > 0) {
     b.superFire -= dt;
     spawnParticles(b.x, b.y, b.z, 2, b.superColor, 6, 0.28);
@@ -829,6 +835,32 @@ function updatePhysics(dt) {
       if (foe.team !== b.superOwnerTeam && !foe.ko && foe.stunTimer <= 0.1 && Math.hypot(foe.x - b.x, foe.z - b.z) < 2.9 && Math.abs(foe.y - b.y) < 2.6) {
         const ang = Math.atan2(b.vz, b.vx);
         damagePlayer(foe, 55, Math.cos(ang) * 24, 13, Math.sin(ang) * 24, '🔥 必殺轟飛！', true, b.superOwnerTeam);
+      }
+    }
+  } else if (b.powerShot > 0) {
+    b.powerShot -= dt;
+    if (ballSpd < 12) b.powerShot = 0;
+    else {
+      if (Math.random() < 0.65) spawnParticles(b.x, b.y, b.z, 1, b.superColor || '#f97316', 5, 0.22);
+      for (const foe of state.players) {
+        if (foe.team !== b.powerShotTeam && !foe.ko && foe.stunTimer <= 0.1 && Math.hypot(foe.x - b.x, foe.z - b.z) < 2.35 && Math.abs(foe.y - b.y) < 2.5) {
+          const ang = Math.atan2(b.vz, b.vx);
+          const isShaolinShot = b.powerShotTeam === 'shaolin';
+          damagePlayer(
+            foe,
+            b.powerShotDmg || 24,
+            Math.cos(ang) * 18,
+            9.5,
+            Math.sin(ang) * 18,
+            isShaolinShot ? '🔥 魔球轟飛！' : '💀 魔球重創！',
+            true,
+            b.powerShotTeam
+          );
+          // Slight slowdown on impact so ball can still blast into the net!
+          b.vx *= 0.82; b.vz *= 0.82;
+          b.powerShot = Math.min(b.powerShot, 0.35);
+          break;
+        }
       }
     }
   }
@@ -840,6 +872,7 @@ function updatePhysics(dt) {
       b.z = b.owner.z + Math.sin(b.owner.facing) * 1.25;
       b.y = 0.62 + Math.abs(Math.sin(b.owner.animPhase)) * 0.1;
       b.vx = b.owner.vx; b.vz = b.owner.vz; b.vy = 0;
+      b.powerShot = 0;
     }
   } else {
     b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
@@ -860,8 +893,9 @@ function updatePhysics(dt) {
     for (const p of state.players) {
       if (p.ko || p.stunTimer > 0) continue;
       if (b.superFire > 0 && p.team !== b.superOwnerTeam) continue;
+      if (b.powerShot > 0 && p.team !== b.powerShotTeam) continue;
       if (Math.hypot(p.x - b.x, p.z - b.z) < 1.65 && b.y < 2.2) {
-        b.owner = p; b.superFire = 0;
+        b.owner = p; b.superFire = 0; b.powerShot = 0;
         if (p.team === 'shaolin') {
           const shaolin = state.players.filter((m) => m.team === 'shaolin');
           const idx = shaolin.indexOf(p);
@@ -1016,16 +1050,30 @@ function updateHUD() {
   const btnSuper = document.getElementById('btnSuperHud');
   if (pct >= 100) {
     btnSuper.className = 'btn-circle super-ready';
-    btnSuper.textContent = '🔥必殺';
+    btnSuper.innerHTML = '<kbd class="key-badge">SPC</kbd><span>🔥</span><small>放絕招!</small>';
   } else {
     btnSuper.className = 'btn-circle md dark';
-    btnSuper.textContent = '必殺';
+    btnSuper.innerHTML = '<kbd class="key-badge">SPC</kbd><span>🔥</span><small>大絕</small>';
   }
 
   const activeP = getActivePlayer();
   if (activeP) {
     document.getElementById('activeCharName').textContent = `▶ ${activeP.short}`;
     document.getElementById('activeSuperName').textContent = activeP.superName;
+  }
+
+  // Dynamic context-aware button labels (with ball vs without ball)
+  const hasBall = !!(activeP && state.ball && state.ball.owner === activeP);
+  const iconJ = document.getElementById('iconJ'), lblJ = document.getElementById('lblJ');
+  const iconK = document.getElementById('iconK'), lblK = document.getElementById('lblK');
+  const iconL = document.getElementById('iconL'), lblL = document.getElementById('lblL');
+  if (lblJ && lblK && lblL) {
+    iconJ.textContent = hasBall ? '⚽' : '👊';
+    lblJ.textContent = hasBall ? '傳球' : '出拳';
+    iconK.textContent = hasBall ? '🔥' : '🦶';
+    lblK.textContent = hasBall ? '魔球射' : '飛踢';
+    iconL.textContent = hasBall ? '💨' : '⚡';
+    lblL.textContent = hasBall ? '衝刺' : '滑鏟';
   }
 
   const renderCards = (team, containerId, isRight) => {
@@ -1122,14 +1170,15 @@ function animate(ts) {
 
   if (state.ball) {
     const b = state.ball;
+    const isBlazing = b.superFire > 0 || b.powerShot > 0;
     ballVisual.group.position.set(b.x, b.y, b.z);
     ballVisual.sphere.rotation.x += b.vz * rawDt * 1.4;
     ballVisual.sphere.rotation.z -= b.vx * rawDt * 1.4;
-    ballVisual.aura.visible = b.superFire > 0;
-    ballVisual.light.intensity = b.superFire > 0 ? 22 : 0;
-    if (b.superFire > 0) {
-      ballVisual.aura.material.color.set(b.superColor);
-      ballVisual.light.color.set(b.superColor);
+    ballVisual.aura.visible = isBlazing;
+    ballVisual.light.intensity = b.superFire > 0 ? 22 : (b.powerShot > 0 ? 12 : 0);
+    if (isBlazing) {
+      ballVisual.aura.material.color.set(b.superColor || '#f97316');
+      ballVisual.light.color.set(b.superColor || '#f97316');
     }
   }
 

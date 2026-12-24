@@ -88,16 +88,22 @@ html, body, #app {
 .action-pad { pointer-events: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; touch-action: none; flex-shrink: 0; }
 .pad-row { display: flex; align-items: center; gap: 8px; }
 .btn-circle {
+  position: relative;
   border-radius: 999px; color: #fff; font-weight: 900; border: 2px solid rgba(255,255,255,0.65);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05;
   cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.5); transition: transform 0.08s ease;
 }
 .btn-circle:active { transform: scale(0.9); }
-.btn-circle.sm { width: 44px; height: 44px; font-size: 11px; }
-.btn-circle.md { width: 48px; height: 48px; font-size: 11px; }
-.btn-circle.lg { width: 54px; height: 54px; font-size: 14px; }
-.btn-circle.xl { width: 64px; height: 64px; font-size: 16px; }
-.btn-circle small { font-size: 10px; margin-top: 2px; }
+.key-badge {
+  position: absolute; top: -5px; right: -4px; padding: 1px 4px; border-radius: 4px;
+  background: #09090b; border: 1px solid rgba(255,255,255,0.55); color: #fde047;
+  font-family: monospace; font-size: 9px; font-weight: 900; line-height: 1.1; pointer-events: none;
+}
+.btn-circle.sm { width: 50px; height: 50px; font-size: 12px; }
+.btn-circle.md { width: 52px; height: 52px; font-size: 12px; }
+.btn-circle.lg { width: 58px; height: 58px; font-size: 14px; }
+.btn-circle.xl { width: 68px; height: 68px; font-size: 16px; }
+.btn-circle small { font-size: 10px; margin-top: 2px; white-space: nowrap; }
 .btn-circle.sky { background: rgba(30,41,59,0.88); border-color: #7dd3fc; }
 .btn-circle.indigo { background: rgba(67,56,202,0.88); border-color: #a5b4fc; }
 .btn-circle.dark { background: rgba(38,38,38,0.88); border-color: rgba(255,255,255,0.28); color: #9ca3af; }
