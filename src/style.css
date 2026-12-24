@@ -185,3 +185,47 @@ html, body, #app {
 }
 .key-hint { margin-top: 10px; font-size: 11px; color: #a1a1aa; display: flex; flex-wrap: wrap; gap: 12px; }
 .key-hint .gold { color: #fde047; }
+
+/* Bench & PvP Lobby */
+.left-top-col { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+.bench-tag {
+  font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 6px;
+  background: rgba(0,0,0,0.68); border: 1px solid rgba(250,204,21,0.35); color: #fde047;
+}
+.bench-tag.right { border-color: rgba(244,63,94,0.45); color: #fda4af; }
+
+.mode-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.mode-tab {
+  padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 900; cursor: pointer;
+  background: rgba(39,39,42,0.85); border: 1.5px solid rgba(255,255,255,0.14); color: #d4d4d8;
+}
+.mode-tab.active { background: rgba(245,158,11,0.22); border-color: #fbbf24; color: #fde047; }
+
+.pvp-panel {
+  margin-bottom: 10px; padding: 10px 12px; border-radius: 12px;
+  background: rgba(15, 23, 42, 0.85); border: 1.5px solid rgba(56, 189, 248, 0.45);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.pvp-panel.hidden { display: none; }
+.pvp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: space-between; }
+.pvp-join-group { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 210px; }
+.room-input {
+  flex: 1; min-width: 110px; padding: 7px 10px; border-radius: 8px;
+  background: #09090b; border: 1.5px solid rgba(255,255,255,0.25); color: #fde047;
+  font-family: monospace; font-size: 14px; font-weight: 900; letter-spacing: 0.18em; text-transform: uppercase; text-align: center;
+}
+.pvp-btn {
+  padding: 8px 12px; border-radius: 8px; border: none; font-size: 12px; font-weight: 900; cursor: pointer;
+}
+.pvp-btn.host { background: linear-gradient(90deg, #f59e0b, #ea580c); color: #09090b; }
+.pvp-btn.join { background: linear-gradient(90deg, #0284c7, #2563eb); color: #fff; }
+.pvp-status-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 12px; font-weight: 700; color: #7dd3fc;
+}
+.copy-btn {
+  padding: 3px 9px; border-radius: 6px; border: 1px solid #38bdf8;
+  background: rgba(56,189,248,0.2); color: #e0f2fe; font-size: 11px; font-weight: 800; cursor: pointer;
+}
+.copy-btn.hidden { display: none; }
+

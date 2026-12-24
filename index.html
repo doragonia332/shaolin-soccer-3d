@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>少林足球 3D WebGL：熱血格鬥超必殺</title>
+  <title>少林足球 3D：熱血格鬥連線對戰</title>
   <link rel="stylesheet" href="/src/style.css" />
 </head>
 <body>
@@ -13,13 +13,16 @@
 
     <!-- Top Floating Arcade HUD -->
     <div class="hud-top">
-      <div id="shaolinCards" class="squad-bars left"></div>
+      <div class="left-top-col">
+        <div id="shaolinCards" class="squad-bars left"></div>
+        <div id="benchShaolin" class="bench-tag">板凳替補：3 人</div>
+      </div>
 
       <div class="scoreboard-wrap">
         <div class="scoreboard">
-          <span class="team-shaolin">少林</span>
+          <span id="leftTeamLabel" class="team-shaolin">少林</span>
           <span id="scoreShaolin" class="score-num shaolin">0</span>
-          <span id="timerDisplay" class="timer">02:00</span>
+          <span id="timerDisplay" class="timer">05:00</span>
           <span id="scoreEnemy" class="score-num enemy">0</span>
           <span id="enemyTeamLabel" class="team-enemy">魔鬼隊</span>
         </div>
@@ -31,12 +34,13 @@
 
       <div class="right-top-col">
         <div class="icon-row">
-          <button id="btnInspect" class="icon-btn" title="切換 Inverse Rendering 通道 (PBR/Normal/Wire)">🔬</button>
+          <button id="btnInspect" class="icon-btn" title="切換 3D 著色通道 (PBR/法線/網格)">🔬</button>
           <button id="btnBgm" class="icon-btn" title="配樂開關">🎵</button>
           <button id="btnAudio" class="icon-btn" title="音效開關">🔊</button>
-          <button id="btnMenu" class="icon-btn" title="選角/選關">☰</button>
+          <button id="btnMenu" class="icon-btn" title="選角/連線大廳">☰</button>
         </div>
         <div id="enemyCards" class="squad-bars right"></div>
+        <div id="benchEnemy" class="bench-tag right">板凳替補：3 人</div>
       </div>
     </div>
 
@@ -62,7 +66,7 @@
         <div class="pad-row">
           <button data-act="switch" class="btn-circle sm sky" title="切換隊友 (Q)"><kbd class="key-badge">Q</kbd><span>🔄</span><small>換人</small></button>
           <button data-act="charge" class="btn-circle sm indigo" title="長按集氣 (I)"><kbd class="key-badge">I</kbd><span>✨</span><small>長按集氣</small></button>
-          <button id="btnSuperHud" class="btn-circle md dark" title="氣滿放 SF6 大絕 (Space)"><kbd class="key-badge">SPC</kbd><span>🔥</span><small>大絕</small></button>
+          <button id="btnSuperHud" class="btn-circle md dark" title="氣滿放超必殺 (Space)"><kbd class="key-badge">SPC</kbd><span>🔥</span><small>大絕</small></button>
         </div>
         <div class="pad-row">
           <button data-act="punch" class="btn-circle lg emerald" title="有球傳球 / 無球出拳 (J)"><kbd class="key-badge">J</kbd><span id="iconJ">👊</span><small id="lblJ">出拳</small></button>
@@ -72,26 +76,47 @@
       </div>
     </div>
 
-    <!-- Fighter Select + 6-Stage + Match Mode Modal -->
+    <!-- Lobby Modal: Single Player + WebRTC 4-Digit Room PvP -->
     <div id="overlayModal" class="modal-backdrop">
       <div class="modal-panel">
         <div class="modal-header">
           <div>
-            <div class="modal-kicker">PHOTOMETRIC INVERSE RENDERING (SH DE-LIGHT + NORMAL + ROUGHNESS PBR)</div>
-            <h1 id="modalTitle">少林足球 3D：熱血選角開戰</h1>
+            <div class="modal-kicker">SHAOLIN SOCCER 3D · 6人全員上陣 · 跨裝置連線對戰</div>
+            <h1 id="modalTitle">少林足球 3D：熱血開戰</h1>
           </div>
-          <span id="squadCountBadge" class="badge">已選 3 / 3 人</span>
+          <span id="squadCountBadge" class="badge">先發 3 / 3（其餘 3 人替補）</span>
+        </div>
+
+        <!-- Mode Tabs -->
+        <div class="mode-tabs">
+          <button id="tabSolo" class="mode-tab active">🏆 單人闖關（6 大關卡）</button>
+          <button id="tabPvp" class="mode-tab">🌐 連線對戰（4 碼房號）</button>
         </div>
 
         <p id="modalDesc" class="modal-desc">
-          6 位少林高手皆已套用 Inverse Rendering PBR 寫實 3D 頭模（遊戲右上角 🔬 可即時切換 PBR / 法線 / 網格檢視）！
+          挑選 3 位先發球員（剩餘 3 位自動當板凳替補，打光對手全部 6 人才算 TKO，或時間到比總分）！
         </p>
+
+        <!-- WebRTC PvP Room Panel (shown only in PvP tab) -->
+        <div id="pvpPanel" class="pvp-panel hidden">
+          <div class="pvp-row">
+            <button id="btnHostRoom" class="pvp-btn host">🔥 開新房間（當 P1 房主）</button>
+            <div class="pvp-join-group">
+              <input id="inputRoomCode" class="room-input" type="text" maxlength="4" placeholder="輸入 4 碼房號" />
+              <button id="btnJoinRoom" class="pvp-btn join">⚡ 加入對戰（當 P2）</button>
+            </div>
+          </div>
+          <div class="pvp-status-bar">
+            <span id="pvpStatusText">尚未連線 — 房主開房後把 4 碼房號傳給朋友即可跨裝置開打！</span>
+            <button id="btnCopyRoom" class="copy-btn hidden">複製房號</button>
+          </div>
+        </div>
 
         <div id="rosterGrid" class="roster-grid"></div>
         <input id="glbFileInput" type="file" accept=".glb,.gltf" hidden />
 
         <div class="modal-footer">
-          <div class="stage-picker">
+          <div id="stagePickerWrap" class="stage-picker">
             <span class="stage-label">關卡：</span>
             <button data-stage="1" class="stage-btn">1. 維修隊</button>
             <button data-stage="2" class="stage-btn">2. 豆腐金剛</button>
@@ -101,9 +126,10 @@
             <button data-stage="6" class="stage-btn active">6. 魔鬼隊</button>
           </div>
           <div class="stage-picker">
-            <span class="stage-label">賽制：</span>
-            <button data-rule="5goal" class="rule-btn stage-btn active">3分・5球制</button>
-            <button data-rule="endless" class="rule-btn stage-btn">5分・狂刷分</button>
+            <span class="stage-label">時長：</span>
+            <button data-dur="180" class="rule-btn stage-btn">3 分鐘</button>
+            <button data-dur="300" class="rule-btn stage-btn active">5 分鐘</button>
+            <button data-dur="600" class="rule-btn stage-btn">10 分鐘</button>
           </div>
           <button id="btnStartMatch" class="start-btn">⚽ 立即開球！</button>
         </div>
@@ -111,11 +137,11 @@
         <div class="key-hint">
           <span><b>WASD / 左下搖桿</b> 移動</span>
           <span><b>J</b> 拳/傳</span>
-          <span><b>K</b> 飛踢/射門</span>
-          <span><b>L</b> 滑鏟</span>
-          <span><b>I</b> 集氣</span>
+          <span><b>K</b> 飛踢/魔球射</span>
+          <span><b>L</b> 滑鏟/衝刺</span>
+          <span><b>I</b> 長按集氣</span>
           <span><b>Q</b> 換人</span>
-          <span class="gold"><b>Space</b> SF6 3D 大絕</span>
+          <span class="gold"><b>Space</b> 3D 必殺大絕</span>
         </div>
       </div>
     </div>

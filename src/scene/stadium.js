@@ -2,7 +2,7 @@ import * as THREE from 'three';
 
 export const FIELD_X = 32;
 export const FIELD_Z = 18;
-export const GOAL_HALF_W = 5.4;
+export const GOAL_HALF_W = 4.6;
 export const GOAL_H = 4.2;
 export const GOAL_DEPTH = 3.2;
 
@@ -215,7 +215,7 @@ export function buildStadium(scene) {
   const boards = [
     { x: -24, text: '少林功夫好嘢', bg: '#b91c1c', fg: '#fef08a' },
     { x: -8,  text: '甜在心饅頭',   bg: '#d97706', fg: '#ffffff' },
-    { x: 8,   text: 'SF6 × 少林盃', bg: '#1d4ed8', fg: '#ffffff' },
+    { x: 8,   text: '全國少林足球盃', bg: '#1d4ed8', fg: '#ffffff' },
     { x: 24,  text: '汽車維修員專賣', bg: '#15803d', fg: '#fef08a' },
   ];
   for (const b of boards) {
