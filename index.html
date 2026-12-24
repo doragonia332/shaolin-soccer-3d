@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>少林足球 3D WebGL：熱血格鬥超必殺</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div id="app">
+    <div id="canvasContainer"></div>
+    <canvas id="fxOverlay"></canvas>
+
+    <!-- Top Floating Arcade HUD -->
+    <div class="hud-top">
+      <div id="shaolinCards" class="squad-bars left"></div>
+
+      <div class="scoreboard-wrap">
+        <div class="scoreboard">
+          <span class="team-shaolin">少林</span>
+          <span id="scoreShaolin" class="score-num shaolin">0</span>
+          <span id="timerDisplay" class="timer">02:00</span>
+          <span id="scoreEnemy" class="score-num enemy">0</span>
+          <span id="enemyTeamLabel" class="team-enemy">魔鬼隊</span>
+        </div>
+        <div id="bannerBox" class="banner hidden">
+          <div id="bannerTitle" class="banner-title"></div>
+          <div id="bannerSub" class="banner-sub"></div>
+        </div>
+      </div>
+
+      <div class="right-top-col">
+        <div class="icon-row">
+          <button id="btnInspect" class="icon-btn" title="切換 Inverse Rendering 通道 (PBR/Normal/Wire)">🔬</button>
+          <button id="btnBgm" class="icon-btn" title="配樂開關">🎵</button>
+          <button id="btnAudio" class="icon-btn" title="音效開關">🔊</button>
+          <button id="btnMenu" class="icon-btn" title="選角/選關">☰</button>
+        </div>
+        <div id="enemyCards" class="squad-bars right"></div>
+      </div>
+    </div>
+
+    <!-- Bottom Arcade Controls -->
+    <div class="hud-bottom">
+      <div id="joyBase" class="joy-base" aria-label="移動搖桿">
+        <div class="joy-ring"></div>
+        <div id="joyKnob" class="joy-knob"></div>
+      </div>
+
+      <div class="super-meter-wrap">
+        <div class="super-meta">
+          <span id="activeCharName" class="char-tag">▶ 阿星</span>
+          <span id="activeSuperName" class="super-tag">大力金剛腿</span>
+          <span id="superPct" class="pct-tag">0%</span>
+        </div>
+        <div class="super-track">
+          <div id="superBar" class="super-fill"></div>
+        </div>
+      </div>
+
+      <div class="action-pad">
+        <div class="pad-row">
+          <button data-act="switch" class="btn-circle sm sky" title="換人 (Q)">換人</button>
+          <button data-act="charge" class="btn-circle sm indigo" title="集氣 (I)">集氣</button>
+          <button id="btnSuperHud" class="btn-circle md dark" title="超必殺 (Space)">必殺</button>
+        </div>
+        <div class="pad-row">
+          <button data-act="punch" class="btn-circle lg emerald" title="拳/傳 (J)"><span>👊</span><small>拳/傳</small></button>
+          <button data-act="kick" class="btn-circle xl orange" title="踢/射 (K)"><span>🦶</span><small>踢/射</small></button>
+          <button data-act="slide" class="btn-circle lg rose" title="滑鏟 (L)"><span>⚡</span><small>滑鏟</small></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fighter Select + 6-Stage + Match Mode Modal -->
+    <div id="overlayModal" class="modal-backdrop">
+      <div class="modal-panel">
+        <div class="modal-header">
+          <div>
+            <div class="modal-kicker">PHOTOMETRIC INVERSE RENDERING (SH DE-LIGHT + NORMAL + ROUGHNESS PBR)</div>
+            <h1 id="modalTitle">少林足球 3D：熱血選角開戰</h1>
+          </div>
+          <span id="squadCountBadge" class="badge">已選 3 / 3 人</span>
+        </div>
+
+        <p id="modalDesc" class="modal-desc">
+          6 位少林高手皆已套用 Inverse Rendering PBR 寫實 3D 頭模（遊戲右上角 🔬 可即時切換 PBR / 法線 / 網格檢視）！
+        </p>
+
+        <div id="rosterGrid" class="roster-grid"></div>
+        <input id="glbFileInput" type="file" accept=".glb,.gltf" hidden />
+
+        <div class="modal-footer">
+          <div class="stage-picker">
+            <span class="stage-label">關卡：</span>
+            <button data-stage="1" class="stage-btn">1. 維修隊</button>
+            <button data-stage="2" class="stage-btn">2. 豆腐金剛</button>
+            <button data-stage="3" class="stage-btn">3. 山西豆腐</button>
+            <button data-stage="4" class="stage-btn">4. 雙飛龍</button>
+            <button data-stage="5" class="stage-btn">5. 全明星</button>
+            <button data-stage="6" class="stage-btn active">6. 魔鬼隊</button>
+          </div>
+          <div class="stage-picker">
+            <span class="stage-label">賽制：</span>
+            <button data-rule="5goal" class="rule-btn stage-btn active">3分・5球制</button>
+            <button data-rule="endless" class="rule-btn stage-btn">5分・狂刷分</button>
+          </div>
+          <button id="btnStartMatch" class="start-btn">⚽ 立即開球！</button>
+        </div>
+
+        <div class="key-hint">
+          <span><b>WASD / 左下搖桿</b> 移動</span>
+          <span><b>J</b> 拳/傳</span>
+          <span><b>K</b> 飛踢/射門</span>
+          <span><b>L</b> 滑鏟</span>
+          <span><b>I</b> 集氣</span>
+          <span><b>Q</b> 換人</span>
+          <span class="gold"><b>Space</b> SF6 3D 大絕</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
